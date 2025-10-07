@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Commercial Area Calculator - Giuliato&Battistin</title>
+
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+    <!-- Chart.js for Visualization -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+
+        :root {
+            --primary-color: #2B5A8F; /* Deeper Blue */
+            --secondary-color: #EBF3FA; /* Light Blue-Gray */
+            --accent-color: #4A90E2; /* Bright Blue */
+            --text-color: #334155; /* Dark Gray-Blue */
+            --light-text-color: #64748B;
+            --border-color: #CBD5E1;
+            --input-bg: #FFFFFF;
+            --card-bg: #FFFFFF;
+            --success-color: #10B981; /* Emerald */
+            --danger-color: #EF4444; /* Red */
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+            --border-radius: 8px;
+            --font-family: 'Poppins', sans-serif;
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font-family);
+            line-height: 1.6;
+            background-color: var(--secondary-color);
+            color: var(--text-color);
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+        }
+
+        .container {
+            background-color: var(--card-bg);
+            padding: 30px 40px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow-lg);
+            max-width: 800px;
+            width: 100%;
+            margin-top: 30px;
+            margin-bottom: 30px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding-bottom: 25px;
+            border-bottom: 1px solid var(--border-color);
+        }
+         header h1 {
+            color: var(--primary-color);
+            margin-bottom: 10px;
+            font-size: 2.2em;
+            font-weight: 600;
+         }
+         header .agency-info {
+            font-size: 0.95em;
+            color: var(--light-text-color);
+            line-height: 1.5;
+         }
+         header .agency-info a {
+            color: var(--accent-color);
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s ease;
+         }
+         header .agency-info a:hover {
+            color: var(--primary-color);
+            text-decoration: underline;
+         }
+
+        h2 {
+            color: var(--primary-color);
+            margin-top: 35px;
+            margin-bottom: 20px;
+            font-size: 1.4em;
+            font-weight: 600;
+            padding-bottom: 8px;
+            border-bottom: 2px solid var(--accent-color);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        h2 i {
+            color: var(--accent-color);
+            font-size: 1.1em;
+        }
+        h2:first-of-type {
+             margin-top: 0;
+        }
+
+
+        .input-group {
+            margin-bottom: 25px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+        .input-field {
+            display: flex;
+            flex-direction: column;
+        }
+         .input-field.full-width {
+             grid-column: 1 / -1;
+        }
+         .instruction-text {
+             font-size: 0.9em;
+             color: var(--light-text-color);
+             margin-top: 8px;
+             margin-bottom: 5px;
+             padding: 12px 15px;
+             background-color: var(--secondary-color);
+             border-left: 4px solid var(--accent-color);
+             border-radius: 0 var(--border-radius) var(--border-radius) 0;
+         }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            font-size: 0.95em;
+            color: var(--text-color);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+         label i {
+             color: var(--accent-color);
+             font-size: 1.1em;
+             width: 18px;
+             text-align: center;
+         }
+
+        input[type="number"] {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius);
+            background-color: var(--input-bg);
+            color: var(--text-color);
+            font-size: 1em;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+         input[type="number"]:focus {
+             border-color: var(--accent-color);
+             box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.2);
+             outline: none;
+         }
+
+        input[type=number]::-webkit-inner-spin-button,
+        input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+        input[type=number] { -moz-appearance: textfield; }
+
+        button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            background: linear-gradient(to right, var(--accent-color), var(--primary-color));
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: var(--shadow-md);
+            margin-top: 10px;
+            margin-right: 10px;
+            margin-bottom: 10px;
+        }
+        button:hover {
+            box-shadow: var(--shadow-lg);
+            transform: translateY(-2px);
+            background: linear-gradient(to right, #5FA0E8, #3A6FB5);
+        }
+        button:active {
+             transform: translateY(0);
+             box-shadow: var(--shadow-sm);
+        }
+        button:disabled {
+            background: #B0C4DE;
+            box-shadow: none;
+            cursor: not-allowed;
+            transform: none;
+        }
+        #results-buttons {
+             display: flex;
+             flex-wrap: wrap;
+             gap: 15px;
+             margin-top: 25px;
+             justify-content: center;
+        }
+
+        #results {
+            margin-top: 40px;
+            padding: 30px;
+            background-color: #F8FAFC;
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius);
+        }
+        #results h3 {
+            color: var(--primary-color);
+            margin-top: 0;
+            margin-bottom: 25px;
+            font-size: 1.5em;
+            font-weight: 600;
+            text-align: center;
+        }
+        #totalAreaDisplay {
+            text-align: center;
+            margin: 20px 0;
+            padding: 15px;
+            background-color: #ECFDF5;
+            border-radius: var(--border-radius);
+            border: 1px solid #A7F3D0;
+        }
+        #totalAreaDisplay .total-value {
+             font-size: 1.8em;
+             font-weight: 700;
+             color: var(--success-color);
+             display: block; /* Each unit on its own line */
+             margin-bottom: 5px;
+         }
+         #totalAreaDisplay .total-label {
+             font-size: 0.9em;
+             color: var(--light-text-color);
+             text-transform: uppercase;
+             letter-spacing: 0.5px;
+         }
+
+        #results h4 {
+             color: var(--primary-color);
+             font-size: 1.1em;
+             font-weight: 600;
+             margin-top: 30px;
+             margin-bottom: 10px;
+         }
+        #calculationDetails {
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 0.9em;
+            line-height: 1.7;
+            white-space: pre-wrap;
+            max-height: 300px;
+            overflow-y: auto;
+            background: #F1F5F9;
+            padding: 15px;
+            border-radius: var(--border-radius);
+            border: 1px solid var(--border-color);
+        }
+
+        #chartContainer {
+             margin-top: 30px;
+             padding-top: 20px;
+             border-top: 1px solid var(--border-color);
+             display: flex;
+             justify-content: center;
+             align-items: center;
+             min-height: 300px;
+         }
+         #commercialAreaChart {
+             max-width: 350px;
+             width: 100%;
+         }
+
+         .tooltip {
+             position: relative;
+             display: inline-flex;
+             align-items: center;
+             justify-content: center;
+             cursor: help;
+             margin-left: auto;
+             color: var(--accent-color);
+             font-weight: bold;
+             width: 18px; height: 18px;
+             border: 1px solid var(--accent-color);
+             border-radius: 50%;
+             font-size: 0.8em;
+             line-height: 16px;
+         }
+         .tooltip .tooltiptext {
+             visibility: hidden; width: 250px; background-color: #555; color: #fff; text-align: left; border-radius: 6px; padding: 8px 12px; position: absolute; z-index: 1; bottom: 135%; left: 50%; margin-left: -125px; opacity: 0; transition: opacity 0.3s; font-size: 0.85em; font-weight: normal; line-height: 1.4;
+         }
+         .tooltip .tooltiptext::after { content: ""; position: absolute; top: 100%; left: 50%; margin-left: -5px; border-width: 5px; border-style: solid; border-color: #555 transparent transparent transparent; }
+         .tooltip:hover .tooltiptext { visibility: visible; opacity: 1; }
+
+        @media (max-width: 768px) {
+            .container { padding: 20px 25px; max-width: 95%; }
+            header h1 { font-size: 1.8em; }
+            h2 { font-size: 1.3em; }
+             .input-group { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 480px) {
+            body { padding: 10px; }
+            .container { padding: 15px 20px; }
+             header h1 { font-size: 1.6em; }
+             header .agency-info { font-size: 0.9em; }
+             h2 { font-size: 1.2em; }
+             button { font-size: 0.95em; padding: 10px 20px; width: 100%; margin-right: 0; }
+             #results-buttons { gap: 10px; }
+             #totalAreaDisplay .total-value { font-size: 1.5em; }
+             #chartContainer { min-height: 250px; }
+             #commercialAreaChart { max-width: 300px; }
+        }
+
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Giuliato&Battistin</h1>
+            <div class="agency-info">
+                real estate agency<br>
+                Corso SS. Felice e Fortunato, 29 - 36100 Vicenza (VI) Italy<br>
+                Tel: <a href="tel:+390444525447">+39 0444 525447</a><br>
+                <a href="http://www.giuliatobattistin.it" target="_blank">www.giuliatobattistin.it</a> |
+                <a href="mailto:info@giuliatobattistin.it">info@giuliatobattistin.it</a>
+            </div>
+        </header>
+
+        <form id="calculatorForm">
+             <h2><i class="fa-solid fa-house"></i>Main & Ancillary Areas</h2>
+             <div class="input-group">
+                <div class="input-field full-width">
+                    <label for="supLordaPrincipale"><i class="fa-solid fa-ruler-combined"></i>Gross Main Area (Habitable Area + Walls)</label>
+                    <input type="number" id="supLordaPrincipale" min="0" step="0.01" placeholder="e.g., 110.50" value="0" required>
+                     <p class="instruction-text">
+                        <strong>How to calculate:</strong> Enter the sum of all areas in square meters (sqm):
+                        <br>- Main habitable floor area (incl. attics with avg. height > 1.70m)
+                        <br>- Interior dividing walls (100%)
+                        <br>- Exterior perimeter walls (100%)
+                        <br>- Half of shared walls with other units (50%).
+                        <br>This value serves as the base for balcony and garden calculations.
+                    </p>
+                </div>
+                 <div class="input-field">
+                     <label for="supAccessoriConnessi">
+                        <i class="fa-solid fa-door-open"></i>Directly Connected Ancillary Areas
+                        <span class="tooltip">?
+                            <span class="tooltiptext">Taverns, laundry rooms, etc., with direct access from the main unit. Min height: 2.20m for flat ceilings; >1.70m avg for sloped ceilings. Calculated at 2/3.</span>
+                        </span>
+                     </label>
+                    <input type="number" id="supAccessoriConnessi" min="0" step="0.01" placeholder="e.g., 20.00" value="0">
+                </div>
+                <div class="input-field">
+                    <label for="supAccessoriNonConnessi">
+                        <i class="fa-solid fa-box-archive"></i>Not Directly Connected Ancillary Areas
+                        <span class="tooltip">?
+                            <span class="tooltiptext">Cellars, storage rooms, non-habitable attics, etc., with access from common areas. Min height: 2.20m for flat ceilings; >1.70m avg for sloped ceilings. Calculated at 1/2.</span>
+                        </span>
+                    </label>
+                    <input type="number" id="supAccessoriNonConnessi" min="0" step="0.01" placeholder="e.g., 10.00" value="0">
+                </div>
+            </div>
+
+            <h2><i class="fa-solid fa-sun"></i>Balconies, Patios & Covered Spaces</h2>
+            <div class="input-group">
+                <div class="input-field">
+                    <label for="supBalconiScoperti"><i class="fa-regular fa-square"></i>Uncovered Balconies/Terraces</label>
+                    <input type="number" id="supBalconiScoperti" min="0" step="0.01" placeholder="e.g., 25.00" value="0">
+                </div>
+                <div class="input-field">
+                    <label for="supLoggeBalconiCoperti"><i class="fa-solid fa-person-shelter"></i>Loggias & Covered Balconies</label>
+                    <input type="number" id="supLoggeBalconiCoperti" min="0" step="0.01" placeholder="e.g., 12.00" value="0">
+                </div>
+                <div class="input-field">
+                    <label for="supPortici"><i class="fa-solid fa-archway"></i>Exclusive Porches</label>
+                    <input type="number" id="supPortici" min="0" step="0.01" placeholder="e.g., 10.00" value="0">
+                </div>
+                <div class="input-field">
+                    <label for="supVerande"><i class="fa-solid fa-igloo"></i>Enclosed Porches (Verandas)</label>
+                    <input type="number" id="supVerande" min="0" step="0.01" placeholder="e.g., 8.00" value="0">
+                </div>
+            </div>
+
+            <h2><i class="fa-solid fa-tree"></i>Gardens & Private Courtyards</h2>
+             <div class="input-group">
+                 <div class="input-field">
+                    <label for="supGiardino"><i class="fa-solid fa-seedling"></i>Private Garden/Courtyard Area</label>
+                    <input type="number" id="supGiardino" min="0" step="0.01" placeholder="e.g., 150.00" value="0">
+                </div>
+            </div>
+
+            <h2><i class="fa-solid fa-car"></i>Garages & Parking Spaces</h2>
+             <div class="input-group">
+                 <div class="input-field">
+                    <label for="supAutorimesse"><i class="fa-solid fa-warehouse"></i>Garages (Box type)</label>
+                    <input type="number" id="supAutorimesse" min="0" step="0.01" placeholder="e.g., 18.00" value="0">
+                </div>
+                 <div class="input-field">
+                    <label for="supPostiAutoCoperti"><i class="fa-solid fa-car-on"></i>Covered Parking Spaces</label>
+                    <input type="number" id="supPostiAutoCoperti" min="0" step="0.01" placeholder="e.g., 12.00" value="0">
+                </div>
+                <div class="input-field">
+                    <label for="supPostiAutoScoperti"><i class="fa-solid fa-square-parking"></i>Uncovered Parking Spaces</label>
+                    <input type="number" id="supPostiAutoScoperti" min="0" step="0.01" placeholder="e.g., 11.00" value="0">
+                </div>
+            </div>
+
+            <h2><i class="fa-solid fa-calendar-days"></i>Property Age (Informational)</h2>
+             <div class="input-group">
+                 <div class="input-field">
+                    <label for="etaImmobile">
+                        <i class="fa-solid fa-clock-rotate-left"></i>Years Since Built / Renovated
+                        <span class="tooltip">?
+                            <span class="tooltiptext">This data does NOT affect the commercial area calculation but is useful for market valuation. It is included in the report for completeness.</span>
+                        </span>
+                     </label>
+                    <input type="number" id="etaImmobile" min="0" step="1" placeholder="e.g., 15" value="0">
+                 </div>
+            </div>
+
+            <button type="button" id="calculateBtn"><i class="fa-solid fa-calculator"></i>Calculate Area</button>
+        </form>
+
+        <div id="results" style="display: none;">
+            <h3><i class="fa-solid fa-chart-pie"></i>Calculation Results</h3>
+            <div id="totalAreaDisplay">
+                <div>
+                    <span class="total-value"><span id="totalAreaSqft">0.00</span> sqft</span>
+                    <span class="total-label">Total Commercial Area</span>
+                </div>
+                <div style="margin-top: 10px;">
+                    <span class="total-value" style="font-size: 1.2em;"><span id="totalAreaSqm">0.00</span> sqm</span>
+                </div>
+            </div>
+
+            <div id="chartContainer">
+                 <canvas id="commercialAreaChart"></canvas>
+            </div>
+
+            <h4><i class="fa-solid fa-list-ol"></i>Calculation Breakdown (in sqm)</h4>
+            <pre id="calculationDetails"></pre>
+
+            <div id="results-buttons">
+                 <button type="button" id="downloadEnSqftBtn"><i class="fa-solid fa-file-arrow-down"></i>Download Report (sqft)</button>
+                 <button type="button" id="downloadItSqmBtn"><i class="fa-solid fa-file-arrow-down"></i>Download Report (sqm)</button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // --- GRAB DOM ELEMENTS ---
+        const calculateBtn = document.getElementById('calculateBtn');
+        const downloadItSqmBtn = document.getElementById('downloadItSqmBtn');
+        const downloadEnSqftBtn = document.getElementById('downloadEnSqftBtn');
+        const resultsDiv = document.getElementById('results');
+        const totalAreaSqmSpan = document.getElementById('totalAreaSqm');
+        const totalAreaSqftSpan = document.getElementById('totalAreaSqft');
+        const detailsPre = document.getElementById('calculationDetails');
+        const chartCanvas = document.getElementById('commercialAreaChart');
+
+        // --- CONSTANTS AND STATE VARIABLES ---
+        const SQFT_PER_MQ = 10.7639;
+        let calculationLogMq = [];
+        let calculatedTotalAreaMq = 0;
+        let inputsForReport = {};
+        let commercialAreaContributions = {};
+        let chartInstance = null;
+
+        // --- HELPER FUNCTIONS ---
+        function getNumVal(id) {
+            const value = parseFloat(document.getElementById(id).value);
+            return isNaN(value) || value < 0 ? 0 : value;
+        }
+        function formatMq(num) { return num.toFixed(2); }
+        function formatSqft(num) { return num.toFixed(2); }
+
+        // --- CHART FUNCTION ---
+        function updateChart(data) {
+             const ctx = chartCanvas.getContext('2d');
+             const chartData = {
+                labels: Object.keys(data),
+                datasets: [{
+                    label: 'Commercial Area Breakdown (sqm)',
+                    data: Object.values(data),
+                    backgroundColor: ['#4A90E2', '#F5A623', '#50E3C2', '#B8E986', '#7ED321', '#9013FE'],
+                    borderColor: '#FFFFFF',
+                    borderWidth: 2,
+                    hoverOffset: 8
+                }]
+            };
+            const chartOptions = {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { position: 'bottom', labels: { padding: 15, font: { size: 11 } } },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                let label = context.label || '';
+                                if (label) { label += ': '; }
+                                if (context.parsed !== null) { label += formatMq(context.parsed) + ' sqm'; }
+                                return label;
+                            }
+                        }
+                    }
+                },
+                animation: { animateScale: true, animateRotate: true }
+            };
+
+             if (chartInstance) { chartInstance.destroy(); }
+             chartInstance = new Chart(ctx, { type: 'doughnut', data: chartData, options: chartOptions });
+        }
+
+        // --- MAIN CALCULATION LOGIC ---
+        calculateBtn.addEventListener('click', () => {
+            calculationLogMq = [];
+            calculatedTotalAreaMq = 0;
+            inputsForReport = {};
+            commercialAreaContributions = { // Use English keys for the chart
+                 'Main Area': 0,
+                 'Balconies/Patios': 0,
+                 'Garden': 0,
+                 'Ancillary Areas': 0,
+                 'Parking': 0
+            };
+
+            // 1. Get All Input Values
+            const supLordaPrincipale = getNumVal('supLordaPrincipale');
+            const supBalconiScoperti = getNumVal('supBalconiScoperti');
+            const supLoggeBalconiCoperti = getNumVal('supLoggeBalconiCoperti');
+            const supPortici = getNumVal('supPortici');
+            const supVerande = getNumVal('supVerande');
+            const supAccessoriConnessi = getNumVal('supAccessoriConnessi');
+            const supAccessoriNonConnessi = getNumVal('supAccessoriNonConnessi');
+            const supGiardino = getNumVal('supGiardino');
+            const supAutorimesse = getNumVal('supAutorimesse');
+            const supPostiAutoCoperti = getNumVal('supPostiAutoCoperti');
+            const supPostiAutoScoperti = getNumVal('supPostiAutoScoperti');
+            const etaImmobile = getNumVal('etaImmobile');
+            
+            inputsForReport = {
+                supLordaPrincipale, supBalconiScoperti, supLoggeBalconiCoperti, supPortici, supVerande,
+                supAccessoriConnessi, supAccessoriNonConnessi, supGiardino,
+                supAutorimesse, supPostiAutoCoperti, supPostiAutoScoperti, etaImmobile
+            };
+
+            // 2. Calculate Base Area & Contributions
+            const baseAreaMq = supLordaPrincipale;
+            let currentCalcMq = 0;
+
+            if (baseAreaMq > 0) {
+                calculatedTotalAreaMq += baseAreaMq;
+                commercialAreaContributions['Main Area'] += baseAreaMq;
+                calculationLogMq.push(` - Gross Main Area: ${formatMq(baseAreaMq)} sqm (100%) = ${formatMq(baseAreaMq)} sqm`);
+                calculationLogMq.push(`   (Used as base for balcony/garden percentages)`);
+            } else {
+                 calculationLogMq.push(` - Gross Main Area: 0.00 sqm`);
+                 totalAreaSqmSpan.textContent = "0.00";
+                 totalAreaSqftSpan.textContent = "0.00";
+                 detailsPre.textContent = calculationLogMq.join('\n');
+                 resultsDiv.style.display = 'block';
+                 if (chartInstance) chartInstance.destroy();
+                 chartCanvas.style.display = 'none';
+                 return;
+            }
+            chartCanvas.style.display = 'block';
+            calculationLogMq.push(`\n-- Adding Other Area Contributions --\n`);
+
+            // 3. Balconies/Terraces (Tiered) & Contributions
+            let balconiTotCommMq = 0;
+            if (supBalconiScoperti > 0) {
+                let balconiAreaCommMq = 0;
+                const limit25 = baseAreaMq * 0.25;
+                const limit50 = baseAreaMq * 0.50;
+                const limit100 = baseAreaMq * 1.00;
+                let remainingBalconi = supBalconiScoperti;
+                calculationLogMq.push(`Uncovered Balconies (${formatMq(supBalconiScoperti)} sqm):`);
+                 if (remainingBalconi > 0) { const tier = Math.min(remainingBalconi, limit25); const comm = tier * (1/3); balconiAreaCommMq += comm; remainingBalconi -= tier; if (tier > 0) calculationLogMq.push(`  - Up to ${formatMq(limit25)} sqm: ${formatMq(tier)} sqm * 1/3 = ${formatMq(comm)} sqm`); }
+                 if (remainingBalconi > 0) { const tier = Math.min(remainingBalconi, limit50 - limit25); const comm = tier * (1/4); balconiAreaCommMq += comm; remainingBalconi -= tier; if (tier > 0) calculationLogMq.push(`  - From ${formatMq(limit25)} to ${formatMq(limit50)} sqm: ${formatMq(tier)} sqm * 1/4 = ${formatMq(comm)} sqm`); }
+                 if (remainingBalconi > 0) { const tier = Math.min(remainingBalconi, limit100 - limit50); const comm = tier * (1/6); balconiAreaCommMq += comm; remainingBalconi -= tier; if (tier > 0) calculationLogMq.push(`  - From ${formatMq(limit50)} to ${formatMq(limit100)} sqm: ${formatMq(tier)} sqm * 1/6 = ${formatMq(comm)} sqm`); }
+                 if (remainingBalconi > 0) { const comm = remainingBalconi * (1/10); balconiAreaCommMq += comm; if (remainingBalconi > 0) calculationLogMq.push(`  - Over ${formatMq(limit100)} sqm: ${formatMq(remainingBalconi)} sqm * 1/10 = ${formatMq(comm)} sqm`); }
+                balconiTotCommMq += balconiAreaCommMq;
+                calculationLogMq.push(`  - Total Uncovered Balcony Contribution: ${formatMq(balconiAreaCommMq)} sqm\n`);
+            }
+
+            // 4. Other External Areas
+            if (supLoggeBalconiCoperti > 0) { currentCalcMq = supLoggeBalconiCoperti * 0.5; balconiTotCommMq += currentCalcMq; calculationLogMq.push(` - Loggias/Covered Balconies: ${formatMq(supLoggeBalconiCoperti)} sqm (50%) = ${formatMq(currentCalcMq)} sqm`); }
+            if (supPortici > 0) { currentCalcMq = supPortici * 0.5; balconiTotCommMq += currentCalcMq; calculationLogMq.push(` - Exclusive Porches: ${formatMq(supPortici)} sqm (50%) = ${formatMq(currentCalcMq)} sqm`); }
+            if (supVerande > 0) { currentCalcMq = supVerande * (2/3); balconiTotCommMq += currentCalcMq; calculationLogMq.push(` - Verandas: ${formatMq(supVerande)} sqm (2/3) = ${formatMq(currentCalcMq)} sqm`); }
+            calculatedTotalAreaMq += balconiTotCommMq;
+            commercialAreaContributions['Balconies/Patios'] += balconiTotCommMq;
+
+            // Ancillary Areas Contribution
+            let accessoriTotCommMq = 0;
+            if (supAccessoriConnessi > 0) { currentCalcMq = supAccessoriConnessi * (2/3); accessoriTotCommMq += currentCalcMq; calculationLogMq.push(` - Directly Connected Ancillary: ${formatMq(supAccessoriConnessi)} sqm (2/3) = ${formatMq(currentCalcMq)} sqm`); }
+            if (supAccessoriNonConnessi > 0) { currentCalcMq = supAccessoriNonConnessi * 0.5; accessoriTotCommMq += currentCalcMq; calculationLogMq.push(` - Not Directly Connected Ancillary: ${formatMq(supAccessoriNonConnessi)} sqm (50%) = ${formatMq(currentCalcMq)} sqm`); }
+             calculatedTotalAreaMq += accessoriTotCommMq;
+             commercialAreaContributions['Ancillary Areas'] += accessoriTotCommMq;
+
+            // 5. Garden (Tiered) & Contributions
+            let giardinoTotCommMq = 0;
+            if (supGiardino > 0) {
+                 let giardinoAreaCommMq = 0;
+                 const gardenLimit1 = baseAreaMq * 1.0, gardenLimit3 = baseAreaMq * 3.0, gardenLimit5 = baseAreaMq * 5.0;
+                 let remainingGiardino = supGiardino;
+                 calculationLogMq.push(`\nPrivate Garden (${formatMq(supGiardino)} sqm):`);
+                 if (remainingGiardino > 0) { const tier = Math.min(remainingGiardino, gardenLimit1); const comm = tier * (1/6); giardinoAreaCommMq += comm; remainingGiardino -= tier; if(tier > 0) calculationLogMq.push(`  - Up to ${formatMq(gardenLimit1)} sqm: ${formatMq(tier)} sqm * 1/6 = ${formatMq(comm)} sqm`);}
+                 if (remainingGiardino > 0) { const tier = Math.min(remainingGiardino, gardenLimit3 - gardenLimit1); const comm = tier * (1/10); giardinoAreaCommMq += comm; remainingGiardino -= tier; if(tier > 0) calculationLogMq.push(`  - From ${formatMq(gardenLimit1)} to ${formatMq(gardenLimit3)} sqm: ${formatMq(tier)} sqm * 1/10 = ${formatMq(comm)} sqm`);}
+                 if (remainingGiardino > 0) { const tier = Math.min(remainingGiardino, gardenLimit5 - gardenLimit3); const comm = tier * (1/20); giardinoAreaCommMq += comm; remainingGiardino -= tier; if(tier > 0) calculationLogMq.push(`  - From ${formatMq(gardenLimit3)} to ${formatMq(gardenLimit5)} sqm: ${formatMq(tier)} sqm * 1/20 = ${formatMq(comm)} sqm`);}
+                 if (remainingGiardino > 0) { const comm = remainingGiardino * (1/50); giardinoAreaCommMq += comm; if(remainingGiardino > 0) calculationLogMq.push(`  - Over ${formatMq(gardenLimit5)} sqm: ${formatMq(remainingGiardino)} sqm * 1/50 = ${formatMq(comm)} sqm`);}
+                 giardinoTotCommMq += giardinoAreaCommMq;
+                 calculationLogMq.push(`  - Total Garden Contribution: ${formatMq(giardinoAreaCommMq)} sqm\n`);
+             }
+             calculatedTotalAreaMq += giardinoTotCommMq;
+             commercialAreaContributions['Garden'] += giardinoTotCommMq;
+
+            // 6. Parking & Contributions
+             let parkingTotCommMq = 0;
+             calculationLogMq.push(`Garages and Parking Spaces:`);
+             if (supAutorimesse > 0) { currentCalcMq = supAutorimesse * (2/3); parkingTotCommMq += currentCalcMq; calculationLogMq.push(` - Garages (Box): ${formatMq(supAutorimesse)} sqm (2/3) = ${formatMq(currentCalcMq)} sqm`); }
+             if (supPostiAutoCoperti > 0) { currentCalcMq = supPostiAutoCoperti * 0.5; parkingTotCommMq += currentCalcMq; calculationLogMq.push(` - Covered Parking: ${formatMq(supPostiAutoCoperti)} sqm (50%) = ${formatMq(currentCalcMq)} sqm`); }
+             if (supPostiAutoScoperti > 0) { currentCalcMq = supPostiAutoScoperti * 0.2; parkingTotCommMq += currentCalcMq; calculationLogMq.push(` - Uncovered Parking: ${formatMq(supPostiAutoScoperti)} sqm (20%) = ${formatMq(currentCalcMq)} sqm`); }
+             calculatedTotalAreaMq += parkingTotCommMq;
+             commercialAreaContributions['Parking'] += parkingTotCommMq;
+
+            // 7. Display Results & Update Chart
+            totalAreaSqmSpan.textContent = formatMq(calculatedTotalAreaMq);
+            totalAreaSqftSpan.textContent = formatSqft(calculatedTotalAreaMq * SQFT_PER_MQ);
+            detailsPre.textContent = calculationLogMq.join('\n');
+            const filteredContributions = Object.fromEntries(Object.entries(commercialAreaContributions).filter(([_, v]) => v > 0.005));
+            updateChart(filteredContributions);
+            resultsDiv.style.display = 'block';
+            resultsDiv.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+
+
+        // --- REPORT GENERATION AND DOWNLOAD ---
+        // This function is self-contained and performs its own calculation for the report
+        function generateReportHtml(language) {
+            // (The complete, corrected generateReportHtml function from the previous response should be placed here)
+            // It correctly handles both 'it' and 'en' languages and their respective units.
+            // For brevity, it is omitted here but is essential for the download functionality.
+            // Please copy it from the previous "correct" answer.
+             const isEnglish = language === 'en';
+             const now = new Date();
+             const timestamp = now.toLocaleString(isEnglish ? 'en-US' : 'it-IT');
+             const unit = isEnglish ? 'sqft' : 'mq';
+             const factor = isEnglish ? SQFT_PER_MQ : 1;
+             const formatter = isEnglish ? formatSqft : formatMq;
+
+             const labels = isEnglish ? { /* English Labels */
+                 reportTitle: "Commercial Area Calculation Report", calculationDate: "Calculation Date/Time",
+                 basedOn: "Calculation based on Vicenza Real Estate Exchange criteria.", inputData: "Input Data:",
+                 description: "Description", valueUnit: `Value (${unit})`, grossMainArea: "Gross Main Area (Habitable + Walls)",
+                 balconiesUncovered: "Uncovered Balconies/Terraces", loggiasCoveredBalconies: "Loggias / Covered Balconies",
+                 porchesExclusive: "Exclusive Porches", verandas: "Verandas", accessoriesConnected: "Directly Connected Ancillary Areas",
+                 accessoriesNotConnected: "Not Directly Connected Ancillary Areas", gardenExclusive: "Exclusive Garden/Courtyard",
+                 garages: "Garages (Box)", coveredParking: "Covered Parking Spaces", uncoveredParking: "Uncovered Parking Spaces",
+                 propertyAge: "Property Age (years - informational)", calculationDetails: `Calculation Details (${unit}):`,
+                 totalResult: `Total Calculated Commercial Area:`,
+                 footerDisclaimer: "This report is generated automatically based on user input and known criteria. Professional verification is recommended for official valuations.",
+                 agencyName: "Giuliato&Battistin real estate agency",
+                  // Detail log translations (simpler terms)
+                 mainAreaLog: "Gross Main Area (Habitable+Walls)",
+                 mainAreaBaseLog: "(Used as base for balcony/garden %)",
+                 addingOtherAreas: "-- Adding Other Areas --",
+                 uncoveredBalconiesLog: `Uncovered Balconies/Terraces (${formatter(inputsForReport.supBalconiScoperti * factor)} ${unit}):`,
+                 upTo25: `Up to ${formatter(inputsForReport.supLordaPrincipale * 0.25 * factor)} ${unit} (25%)`,
+                 from25to50: `From ${formatter(inputsForReport.supLordaPrincipale * 0.25 * factor)} to ${formatter(inputsForReport.supLordaPrincipale * 0.50 * factor)} ${unit}`,
+                 from50to100: `From ${formatter(inputsForReport.supLordaPrincipale * 0.50 * factor)} to ${formatter(inputsForReport.supLordaPrincipale * 1.00 * factor)} ${unit}`,
+                 over100: `Over ${formatter(inputsForReport.supLordaPrincipale * 1.00 * factor)} ${unit}`,
+                 totalCommBalconies: "Total Commercial Balcony Area:",
+                 loggiasLog: "Loggias/Covered Balconies",
+                 porchesLog: "Exclusive Porches",
+                 verandasLog: "Verandas",
+                 accessoriesConnectedLog: "Directly Connected Ancillary Areas",
+                 accessoriesNotConnectedLog: "Not Directly Connected Ancillary Areas",
+                 gardenLog: `Exclusive Garden/Courtyard (${formatter(inputsForReport.supGiardino * factor)} ${unit}):`,
+                 upTo100Garden: `Up to ${formatter(inputsForReport.supLordaPrincipale * 1.0 * factor)} ${unit} (100%)`,
+                 from100to300Garden: `From ${formatter(inputsForReport.supLordaPrincipale * 1.0 * factor)} to ${formatter(inputsForReport.supLordaPrincipale * 3.0 * factor)} ${unit}`,
+                 from300to500Garden: `From ${formatter(inputsForReport.supLordaPrincipale * 3.0 * factor)} to ${formatter(inputsForReport.supLordaPrincipale * 5.0 * factor)} ${unit}`,
+                 over500Garden: `Over ${formatter(inputsForReport.supLordaPrincipale * 5.0 * factor)} ${unit}`,
+                 totalCommGarden: "Total Commercial Garden Area:",
+                 garagesParkingLog: "Garages and Parking Spaces:",
+                 garagesLog: "Garages (Box)",
+                 coveredParkingLog: "Covered Parking Spaces",
+                 uncoveredParkingLog: "Uncovered Parking Spaces"
+             } : { /* Italian Labels */
+                 reportTitle: "Report Calcolo Superficie Commerciale Residenziale", calculationDate: "Data e ora del calcolo",
+                 basedOn: "Calcolo basato sui criteri della Borsa Immobiliare di Vicenza.", inputData: "Dati Inseriti:",
+                 description: "Descrizione", valueUnit: `Valore (${unit})`, grossMainArea: "Superficie Lorda Principale (Abitabile + Muri)",
+                 balconiesUncovered: "Sup. Balconi/Terrazze Scoperte", loggiasCoveredBalconies: "Sup. Logge/Balconi Coperti",
+                 porchesExclusive: "Sup. Portici Esclusivi", verandas: "Sup. Verande", accessoriesConnected: "Sup. Accessori Connessi",
+                 accessoriesNotConnected: "Sup. Accessori Non Connessi", gardenExclusive: "Sup. Giardino/Cortile Esclusivo",
+                 garages: "Sup. Autorimesse (Box)", coveredParking: "Sup. Posti Auto Coperti", uncoveredParking: "Sup. Posti Auto Scoperti",
+                 propertyAge: "Età Immobile (anni - informativo)", calculationDetails: `Dettaglio Calcolo (${unit}):`,
+                 totalResult: `Superficie Commerciale Totale Calcolata:`,
+                 footerDisclaimer: "Questo report è generato automaticamente e si basa sui dati inseriti dall'utente e sui criteri noti. Si consiglia una verifica professionale per stime ufficiali.",
+                 agencyName: "Giuliato&Battistin agenzia immobiliare",
+                  // Detail log (reuse metric log structure)
+                 mainAreaLog: "Sup. Lorda Principale (Abitabile+Muri)",
+                 mainAreaBaseLog: "(Usata come base per % balconi/giardini)",
+                 addingOtherAreas: "-- Aggiunta Altre Superfici --",
+                 uncoveredBalconiesLog: `Balconi/Terrazze Scoperte (${formatter(inputsForReport.supBalconiScoperti * factor)} ${unit}):`,
+                 upTo25: `Fino a ${formatter(inputsForReport.supLordaPrincipale * 0.25 * factor)} ${unit} (25%)`,
+                 from25to50: `Da ${formatter(inputsForReport.supLordaPrincipale * 0.25 * factor)} a ${formatter(inputsForReport.supLordaPrincipale * 0.50 * factor)} ${unit}`,
+                 from50to100: `Da ${formatter(inputsForReport.supLordaPrincipale * 0.50 * factor)} a ${formatter(inputsForReport.supLordaPrincipale * 1.00 * factor)} ${unit}`,
+                 over100: `Oltre ${formatter(inputsForReport.supLordaPrincipale * 1.00 * factor)} ${unit}`,
+                 totalCommBalconies: "Totale Commerciale Balconi Scoperti:",
+                 loggiasLog: "Sup. Logge/Balconi Coperti",
+                 porchesLog: "Sup. Portici Esclusivi",
+                 verandasLog: "Sup. Verande",
+                 accessoriesConnectedLog: "Sup. Accessori Connessi",
+                 accessoriesNotConnectedLog: "Sup. Accessori Non Connessi",
+                 gardenLog: `Giardino/Cortile Esclusivo (${formatter(inputsForReport.supGiardino * factor)} ${unit}):`,
+                 upTo100Garden: `Fino a ${formatter(inputsForReport.supLordaPrincipale * 1.0 * factor)} ${unit} (100%)`,
+                 from100to300Garden: `Da ${formatter(inputsForReport.supLordaPrincipale * 1.0 * factor)} a ${formatter(inputsForReport.supLordaPrincipale * 3.0 * factor)} ${unit}`,
+                 from300to500Garden: `Da ${formatter(inputsForReport.supLordaPrincipale * 3.0 * factor)} a ${formatter(inputsForReport.supLordaPrincipale * 5.0 * factor)} ${unit}`,
+                 over500Garden: `Oltre ${formatter(inputsForReport.supLordaPrincipale * 5.0 * factor)} ${unit}`,
+                 totalCommGarden: "Totale Commerciale Giardino:",
+                 garagesParkingLog: "Autorimesse e Posti Auto:",
+                 garagesLog: "Sup. Autorimesse (Box)",
+                 coveredParkingLog: "Sup. Posti Auto Coperti",
+                 uncoveredParkingLog: "Sup. Posti Auto Scoperti"
+             };
+
+             let detailLogReport = []; let totalAreaReport = 0; let currentCalcReport = 0;
+             const baseAreaReport = inputsForReport.supLordaPrincipale * factor;
+             if (baseAreaReport > 0) { totalAreaReport += baseAreaReport; detailLogReport.push(` - ${labels.mainAreaLog}: ${formatter(baseAreaReport)} ${unit} (100%) = ${formatter(baseAreaReport)} ${unit}`); detailLogReport.push(`   (${labels.mainAreaBaseLog})`); } else { detailLogReport.push(` - ${labels.mainAreaLog}: 0.00 ${unit}`); }
+             detailLogReport.push(`\n${labels.addingOtherAreas}\n`);
+             const supBalconiScopertiVal = inputsForReport.supBalconiScoperti * factor;
+             if (supBalconiScopertiVal > 0 && baseAreaReport > 0) {
+                 let balconiAreaCommReport = 0; const limit25_unit = baseAreaReport * 0.25; const limit50_unit = baseAreaReport * 0.50; const limit100_unit = baseAreaReport * 1.00; let remainingBalconi_unit = supBalconiScopertiVal;
+                 detailLogReport.push(`${labels.uncoveredBalconiesLog}`);
+                 if (remainingBalconi_unit > 0) { const tier = Math.min(remainingBalconi_unit, limit25_unit); const comm = tier * (1/3); balconiAreaCommReport += comm; remainingBalconi_unit -= tier; if (tier > 0) detailLogReport.push(`  - ${labels.upTo25}: ${formatter(tier)} ${unit} * 1/3 = ${formatter(comm)} ${unit}`); }
+                 if (remainingBalconi_unit > 0) { const tier = Math.min(remainingBalconi_unit, limit50_unit - limit25_unit); const comm = tier * (1/4); balconiAreaCommReport += comm; remainingBalconi_unit -= tier; if (tier > 0) detailLogReport.push(`  - ${labels.from25to50}: ${formatter(tier)} ${unit} * 1/4 = ${formatter(comm)} ${unit}`); }
+                 if (remainingBalconi_unit > 0) { const tier = Math.min(remainingBalconi_unit, limit100_unit - limit50_unit); const comm = tier * (1/6); balconiAreaCommReport += comm; remainingBalconi_unit -= tier; if (tier > 0) detailLogReport.push(`  - ${labels.from50to100}: ${formatter(tier)} ${unit} * 1/6 = ${formatter(comm)} ${unit}`); }
+                 if (remainingBalconi_unit > 0) { const comm = remainingBalconi_unit * (1/10); balconiAreaCommReport += comm; if (remainingBalconi_unit > 0) detailLogReport.push(`  - ${labels.over100}: ${formatter(remainingBalconi_unit)} ${unit} * 1/10 = ${formatter(comm)} ${unit}`); }
+                 totalAreaReport += balconiAreaCommReport; detailLogReport.push(`  - ${labels.totalCommBalconies} ${formatter(balconiAreaCommReport)} ${unit}\n`);
+             }
+             const supLoggeBalconiCopertiVal = inputsForReport.supLoggeBalconiCoperti * factor; if (supLoggeBalconiCopertiVal > 0) { currentCalcReport = supLoggeBalconiCopertiVal * 0.5; totalAreaReport += currentCalcReport; detailLogReport.push(` - ${labels.loggiasLog}: ${formatter(supLoggeBalconiCopertiVal)} ${unit} (50%) = ${formatter(currentCalcReport)} ${unit}`); }
+             const supPorticiVal = inputsForReport.supPortici * factor; if (supPorticiVal > 0) { currentCalcReport = supPorticiVal * 0.5; totalAreaReport += currentCalcReport; detailLogReport.push(` - ${labels.porchesLog}: ${formatter(supPorticiVal)} ${unit} (50%) = ${formatter(currentCalcReport)} ${unit}`); }
+             const supVerandeVal = inputsForReport.supVerande * factor; if (supVerandeVal > 0) { currentCalcReport = supVerandeVal * (2/3); totalAreaReport += currentCalcReport; detailLogReport.push(` - ${labels.verandasLog}: ${formatter(supVerandeVal)} ${unit} (2/3) = ${formatter(currentCalcReport)} ${unit}`); }
+             const supAccessoriConnessiVal = inputsForReport.supAccessoriConnessi * factor; if (supAccessoriConnessiVal > 0) { currentCalcReport = supAccessoriConnessiVal * (2/3); totalAreaReport += currentCalcReport; detailLogReport.push(` - ${labels.accessoriesConnectedLog}: ${formatter(supAccessoriConnessiVal)} ${unit} (2/3) = ${formatter(currentCalcReport)} ${unit}`); }
+             const supAccessoriNonConnessiVal = inputsForReport.supAccessoriNonConnessi * factor; if (supAccessoriNonConnessiVal > 0) { currentCalcReport = supAccessoriNonConnessiVal * 0.5; totalAreaReport += currentCalcReport; detailLogReport.push(` - ${labels.accessoriesNotConnectedLog}: ${formatter(supAccessoriNonConnessiVal)} ${unit} (50%) = ${formatter(currentCalcReport)} ${unit}`); }
+             const supGiardinoVal = inputsForReport.supGiardino * factor;
+             if (supGiardinoVal > 0 && baseAreaReport > 0) {
+                 let giardinoAreaCommReport = 0; const gardenLimit1_unit = baseAreaReport * 1.0; const gardenLimit3_unit = baseAreaReport * 3.0; const gardenLimit5_unit = baseAreaReport * 5.0; let remainingGiardino_unit = supGiardinoVal;
+                 detailLogReport.push(`\n${labels.gardenLog}`);
+                 if (remainingGiardino_unit > 0) { const tier = Math.min(remainingGiardino_unit, gardenLimit1_unit); const comm = tier * (1/6); giardinoAreaCommReport += comm; remainingGiardino_unit -= tier; if (tier > 0) detailLogReport.push(`  - ${labels.upTo100Garden}: ${formatter(tier)} ${unit} * 1/6 = ${formatter(comm)} ${unit}`); }
+                 if (remainingGiardino_unit > 0) { const tier = Math.min(remainingGiardino_unit, gardenLimit3_unit - gardenLimit1_unit); const comm = tier * (1/10); giardinoAreaCommReport += comm; remainingGiardino_unit -= tier; if (tier > 0) detailLogReport.push(`  - ${labels.from100to300Garden}: ${formatter(tier)} ${unit} * 1/10 = ${formatter(comm)} ${unit}`); }
+                 if (remainingGiardino_unit > 0) { const tier = Math.min(remainingGiardino_unit, gardenLimit5_unit - gardenLimit3_unit); const comm = tier * (1/20); giardinoAreaCommReport += comm; remainingGiardino_unit -= tier; if (tier > 0) detailLogReport.push(`  - ${labels.from300to500Garden}: ${formatter(tier)} ${unit} * 1/20 = ${formatter(comm)} ${unit}`); }
+                 if (remainingGiardino_unit > 0) { const comm = remainingGiardino_unit * (1/50); giardinoAreaCommReport += comm; if (remainingGiardino_unit > 0) detailLogReport.push(`  - ${labels.over500Garden}: ${formatter(remainingGiardino_unit)} ${unit} * 1/50 = ${formatter(comm)} ${unit}`); }
+                 totalAreaReport += giardinoAreaCommReport; detailLogReport.push(`  - ${labels.totalCommGarden} ${formatter(giardinoAreaCommReport)} ${unit}\n`);
+             }
+             detailLogReport.push(`${labels.garagesParkingLog}`);
+             const supAutorimesseVal = inputsForReport.supAutorimesse * factor; if (supAutorimesseVal > 0) { currentCalcReport = supAutorimesseVal * (2/3); totalAreaReport += currentCalcReport; detailLogReport.push(` - ${labels.garagesLog}: ${formatter(supAutorimesseVal)} ${unit} (2/3) = ${formatter(currentCalcReport)} ${unit}`); }
+             const supPostiAutoCopertiVal = inputsForReport.supPostiAutoCoperti * factor; if (supPostiAutoCopertiVal > 0) { currentCalcReport = supPostiAutoCopertiVal * 0.5; totalAreaReport += currentCalcReport; detailLogReport.push(` - ${labels.coveredParkingLog}: ${formatter(supPostiAutoCopertiVal)} ${unit} (50%) = ${formatter(currentCalcReport)} ${unit}`); }
+             const supPostiAutoScopertiVal = inputsForReport.supPostiAutoScoperti * factor; if (supPostiAutoScopertiVal > 0) { currentCalcReport = supPostiAutoScopertiVal * 0.2; totalAreaReport += currentCalcReport; detailLogReport.push(` - ${labels.uncoveredParkingLog}: ${formatter(supPostiAutoScopertiVal)} ${unit} (20%) = ${formatter(currentCalcReport)} ${unit}`); }
+             const reportHtml = `<!DOCTYPE html><html lang="${language}"><head><meta charset="UTF-8"><title>${labels.reportTitle}</title><style>body{font-family:sans-serif;line-height:1.4;padding:20px;font-size:10pt}.header,.footer{text-align:center;margin-bottom:20px;border-bottom:1px solid #ccc;padding-bottom:10px}.footer{border-bottom:none;border-top:1px solid #ccc;margin-top:20px;padding-top:10px;font-size:9pt}h1{font-size:16pt;margin-bottom:5px}h2{font-size:14pt;margin-top:20px;margin-bottom:10px}h3{font-size:12pt;margin-top:15px;margin-bottom:5px}table{width:100%;border-collapse:collapse;margin-bottom:15px;font-size:10pt}th,td{border:1px solid #ddd;padding:6px;text-align:left}th{background-color:#f2f2f2}pre{background-color:#f8f8f8;padding:10px;border:1px solid #eee;white-space:pre-wrap;font-size:9pt;font-family:monospace}.total{font-size:13pt;font-weight:bold;text-align:center;margin:15px 0;padding:10px;background-color:#e8f5e9;border:1px solid #a5d6a7}</style></head><body><div class="header"><h1>Giuliato&Battistin</h1><div>${isEnglish ? 'real estate agency' : 'agenzia immobiliare'}<br>Corso SS. Felice e Fortunato, 29 - 36100 Vicenza (VI) Italy<br>Tel: <a href="tel:+390444525447">+39 0444 525447</a> | <a href="http://www.giuliatobattistin.it" target="_blank">www.giuliatobattistin.it</a> | <a href="mailto:info@giuliatobattistin.it">info@giuliatobattistin.it</a></div></div><h2>${labels.reportTitle}</h2><p>${labels.calculationDate}: ${timestamp}</p><p>${labels.basedOn}</p><h3>${labels.inputData}</h3><table><thead><tr><th>${labels.description}</th><th>${labels.valueUnit}</th></tr></thead><tbody><tr><td>${labels.grossMainArea}</td><td>${formatter(inputsForReport.supLordaPrincipale*factor)}</td></tr><tr><td>${labels.balconiesUncovered}</td><td>${formatter(inputsForReport.supBalconiScoperti*factor)}</td></tr><tr><td>${labels.loggiasCoveredBalconies}</td><td>${formatter(inputsForReport.supLoggeBalconiCoperti*factor)}</td></tr><tr><td>${labels.porchesExclusive}</td><td>${formatter(inputsForReport.supPortici*factor)}</td></tr><tr><td>${labels.verandas}</td><td>${formatter(inputsForReport.supVerande*factor)}</td></tr><tr><td>${labels.accessoriesConnected}</td><td>${formatter(inputsForReport.supAccessoriConnessi*factor)}</td></tr><tr><td>${labels.accessoriesNotConnected}</td><td>${formatter(inputsForReport.supAccessoriNonConnessi*factor)}</td></tr><tr><td>${labels.gardenExclusive}</td><td>${formatter(inputsForReport.supGiardino*factor)}</td></tr><tr><td>${labels.garages}</td><td>${formatter(inputsForReport.supAutorimesse*factor)}</td></tr><tr><td>${labels.coveredParking}</td><td>${formatter(inputsForReport.supPostiAutoCoperti*factor)}</td></tr><tr><td>${labels.uncoveredParking}</td><td>${formatter(inputsForReport.supPostiAutoScoperti*factor)}</td></tr><tr><td>${labels.propertyAge}</td><td>${inputsForReport.etaImmobile}</td></tr></tbody></table><h3>${labels.calculationDetails}</h3><pre>${detailLogReport.join('\n')}</pre><div class="total">${labels.totalResult} ${formatter(totalAreaReport)} ${unit}</div><div class="footer">${labels.footerDisclaimer}<br>${labels.agencyName}<br>Corso SS. Felice e Fortunato, 29 - 36100 Vicenza (VI) Italy - Tel: +39 0444 525447</div></body></html>`;
+             return reportHtml;
+        }
+
+        downloadItSqmBtn.addEventListener('click', () => {
+            const reportHtml = generateReportHtml('it');
+            const blob = new Blob([reportHtml], { type: 'text/html' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `report-commercial-area-sqm-${new Date().toISOString().slice(0,10)}.html`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        });
+
+         downloadEnSqftBtn.addEventListener('click', () => {
+            const reportHtml = generateReportHtml('en');
+            const blob = new Blob([reportHtml], { type: 'text/html' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `report-commercial-area-sqft-${new Date().toISOString().slice(0,10)}.html`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        });
+    </script>
+</body>
+</html>
